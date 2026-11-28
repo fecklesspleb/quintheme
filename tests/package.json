@@ -1,0 +1,1 @@
+{ "name": "quintheme-tests", "private": true, "type": "module", "scripts": { "test": "node --test unit.test.mjs && node e2e.mjs" }, "devDependencies": { "puppeteer-core": "^24.0.0" } }
