@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quintheme: Daily Themed 5-Letter Word Puzzle</title>
+<meta name="description" content="A free daily word puzzle where you know the theme. Guess the 5-letter word in 6 tries (animals, food, space, music and more), then copy your result grid. No ads, no signup.">
+<link rel="canonical" href="https://fecklesspleb.github.io/quintheme/">
+<meta name="theme-color" content="#141a26">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Quintheme">
+<meta property="og:title" content="Quintheme: Daily Themed 5-Letter Word Puzzle">
+<meta property="og:description" content="One themed 5-letter word a day, six tries. Today's theme is a hint. Copy your result grid and challenge a friend.">
+<meta property="og:url" content="https://fecklesspleb.github.io/quintheme/">
+<meta property="og:image" content="https://fecklesspleb.github.io/quintheme/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Quintheme: five colored letter tiles and the tagline 'The daily word puzzle with a theme'.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Quintheme: Daily Themed 5-Letter Word Puzzle">
+<meta name="twitter:description" content="One themed 5-letter word a day, six tries. Today's theme is a hint.">
+<meta name="twitter:image" content="https://fecklesspleb.github.io/quintheme/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#board">Skip to the puzzle</a>
+<div class="app">
+  <header class="top">
+    <h1 class="logo">Quin<span>theme</span></h1>
+    <div class="actions">
+      <button id="btn-help" class="icon-btn" type="button" aria-label="How to play">?</button>
+      <button id="btn-stats" class="icon-btn" type="button" aria-label="Statistics">&#9776;</button>
+      <button id="btn-settings" class="icon-btn" type="button" aria-label="Settings">&#9881;</button>
+    </div>
+  </header>
+
+  <main>
+    <p class="theme" id="theme" aria-live="off"><span class="theme-icon" id="theme-icon" aria-hidden="true"></span> Theme: <strong id="theme-name">&hellip;</strong> <span class="num" id="puzzle-num"></span></p>
+    <p class="intro" id="intro">Guess the 5-letter word in 6 tries. Every answer fits the theme.</p>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="board" class="board" role="group" aria-label="Guess board" tabindex="-1"></div>
+    <div id="keyboard" class="keyboard" role="group" aria-label="Keyboard"></div>
+    <noscript><p class="noscript">Quintheme needs JavaScript to run. It is a static page: there is no server, no tracking and no ads.</p></noscript>
+  </main>
+
+  <section class="about" aria-labelledby="about-h">
+    <h2 id="about-h">About Quintheme</h2>
+    <p>Quintheme is a free daily word puzzle. Everyone gets the same 5-letter word each day (the day changes at midnight New York time), and you get six guesses. After each guess the tiles show which letters are in the right spot, which are in the word elsewhere, and which are not in it.</p>
+    <p>The twist: you are told the theme first. Themes include animals, food and drink, nature and weather, space and science, home, clothes, music and arts, sports, travel, the body, jobs, colors and gems, and tech and money. Use the theme to choose smarter guesses.</p>
+    <p>When you finish, copy the emoji result grid and share it. It shows your puzzle number and guess pattern without giving away the answer. Your stats and streak stay in your own browser; the site has no accounts, cookies or analytics.</p>
+  </section>
+  <footer class="foot">Free and open source (MIT). <a href="https://github.com/fecklesspleb/quintheme">Source</a> &middot; <a href="https://github.com/fecklesspleb/quintheme/blob/main/CREDITS.md">Credits</a></footer>
+</div>
+
+<dialog id="dlg-help" aria-labelledby="help-h">
+  <form method="dialog"><button class="close" aria-label="Close">&times;</button></form>
+  <h2 id="help-h">How to play</h2>
+  <ul class="rules">
+    <li>Guess the 5-letter word in 6 tries. The theme above the board is a hint.</li>
+    <li>Type with your keyboard or tap the on-screen keys. Press Enter to submit. Guesses must be real words.</li>
+    <li>After each guess the tiles change color.</li>
+  </ul>
+  <div class="examples">
+    <div class="ex"><span class="tile" data-state="correct">B</span> Right letter, right spot.</div>
+    <div class="ex"><span class="tile" data-state="present">E</span> In the word, wrong spot.</div>
+    <div class="ex"><span class="tile" data-state="absent">N</span> Not in the word.</div>
+  </div>
+  <p>Repeated letters count carefully: a letter is only marked as many times as it appears in the answer.</p>
+  <p>One puzzle a day for everyone. New puzzle at midnight New York time. Turn on color-blind mode in Settings (blue and orange tiles with symbols).</p>
+</dialog>
+
+<dialog id="dlg-stats" aria-labelledby="stats-h">
+  <form method="dialog"><button class="close" aria-label="Close">&times;</button></form>
+  <h2 id="stats-h">Statistics</h2>
+  <div class="stat-grid" id="stat-grid"></div>
+  <h3>Guess distribution</h3>
+  <div id="dist" class="dist"></div>
+  <div id="end-block" hidden>
+    <p class="end-msg" id="end-msg"></p>
+    <pre id="share-preview" class="share-preview" tabindex="0" aria-label="Your shareable result"></pre>
+    <button id="btn-share" class="primary" type="button">Copy results</button>
+    <p id="next-in" class="next-in"></p>
+  </div>
+  <p id="share-fallback-wrap" hidden>Copy blocked by your browser. Select this text and copy it:<br><textarea id="share-fallback" rows="7" readonly></textarea></p>
+</dialog>
+
+<dialog id="dlg-settings" aria-labelledby="set-h">
+  <form method="dialog"><button class="close" aria-label="Close">&times;</button></form>
+  <h2 id="set-h">Settings</h2>
+  <label class="switch"><input type="checkbox" id="opt-cb"> <span>Color-blind mode<br><small>Blue and orange tiles with symbols (✓ right spot, ~ elsewhere)</small></span></label>
+  <p class="small">Saved only on this device (localStorage). No cookies, no tracking.</p>
+</dialog>
+
+<div id="live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+<script src="js/data.js"></script>
+<script src="js/logic.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
