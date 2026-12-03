@@ -110,6 +110,63 @@ check('scored tiles have a text label for the state', tileAria.every((a, i) => {
 const keyMarks = await afterContent(page, `#keyboard .key[data-key="${wH[0]}"]`);
 const keyWant = iconFor[L.keyStates([wH], pH.word)[wH[0]]];
 check('colored keyboard keys show the same non-color mark', keyMarks[0] && keyMarks[0].includes(keyWant), JSON.stringify({ keyMarks, keyWant }));
+const ariaBadH = await page.evaluate(() => [...document.querySelectorAll('.tile')].filter(t => t.hasAttribute('aria-label') && t.getAttribute('aria-hidden') !== 'true' && t.getAttribute('role') !== 'img').map(t => ({ tag: t.tagName, className: t.className, role: t.getAttribute('role'), label: t.getAttribute('aria-label') })));
+check('scored tiles with aria-label use role=img (QT-002)', ariaBadH.length === 0, JSON.stringify(ariaBadH));
+check('board tiles use role=img and keep state text', (await page.$$eval('#board .row:nth-child(1) .tile', ts => ts.every(t => t.getAttribute('role') === 'img' && /correct spot|in the word, wrong spot|not in the word/.test(t.getAttribute('aria-label') || '')))));
+await page.close();
+
+// ---------- Context QT: QT-001 short viewport + QT-002 example-tile roles ----------
+const ctxQT = await browser.createBrowserContext();
+page = await newPage(ctxQT);
+await page.setViewport({ width: 320, height: 568, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+await page.goto(`${BASE}/?date=2026-12-03`, { waitUntil: 'networkidle0' });
+await sleep(150);
+check('How to Play overlay opens on first visit at 320x568', await page.$eval('#dlg-help', d => d.open));
+const overlayVis = () => page.evaluate(() => {
+  const dlg = document.getElementById('dlg-help');
+  const title = document.getElementById('help-h');
+  const first = [...dlg.querySelectorAll('p')].find(el => /each row is one guess/i.test(el.textContent || ''));
+  const inView = (el) => {
+    if (!el) return false;
+    const r = el.getBoundingClientRect();
+    const d = dlg.getBoundingClientRect();
+    const topBound = Math.max(0, d.top);
+    const botBound = Math.min(window.innerHeight, d.bottom);
+    return r.height > 0 && r.top >= topBound - 1 && r.bottom <= botBound + 1 && r.bottom > topBound && r.top < botBound;
+  };
+  return {
+    open: dlg.open,
+    scrollTop: dlg.scrollTop,
+    titleVisible: inView(title),
+    firstLineVisible: inView(first),
+    focusId: document.activeElement && document.activeElement.id,
+    focusText: document.activeElement && (document.activeElement.textContent || '').trim(),
+    titleTop: title ? +title.getBoundingClientRect().top.toFixed(1) : null,
+    firstTop: first ? +first.getBoundingClientRect().top.toFixed(1) : null,
+    dlgTop: +dlg.getBoundingClientRect().top.toFixed(1),
+    innerHeight: window.innerHeight
+  };
+});
+let vis = await overlayVis();
+check('at 320x568 the How to play title stays visible (QT-001)', vis.titleVisible, JSON.stringify(vis));
+check('at 320x568 the each-row-is-one-guess line stays visible (QT-001)', vis.firstLineVisible, JSON.stringify(vis));
+check('help dialog is not scrolled down on first open (QT-001)', vis.scrollTop === 0, vis.scrollTop);
+check('first-visit focus is the heading, not Got it (QT-001)', vis.focusId === 'help-h' && vis.focusText !== 'Got it', JSON.stringify(vis));
+check('no horizontal overflow at 320x568 with the overlay open', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), await page.evaluate(() => document.documentElement.scrollWidth + ' > ' + window.innerWidth));
+const exampleAria = await page.$$eval('#dlg-help .ex-row .tile', ts => ts.map(t => ({ role: t.getAttribute('role'), label: t.getAttribute('aria-label'), state: t.dataset.state })));
+check('example-row tiles use role=img and state text (QT-002)', exampleAria.length === 3 && exampleAria.every(t => t.role === 'img' && t.label) && exampleAria[0].label.includes('correct spot') && exampleAria[1].label.includes('wrong spot') && exampleAria[2].label.includes('not in the word'), JSON.stringify(exampleAria));
+const ariaBadQT = await page.evaluate(() => [...document.querySelectorAll('.tile')].filter(t => t.hasAttribute('aria-label') && t.getAttribute('aria-hidden') !== 'true' && t.getAttribute('role') !== 'img').map(t => ({ tag: t.tagName, className: t.className, role: t.getAttribute('role'), label: t.getAttribute('aria-label') })));
+check('no labelled tile is a generic element while the overlay is open (QT-002)', ariaBadQT.length === 0, JSON.stringify(ariaBadQT));
+await page.click('#dlg-help .primary');
+await sleep(80);
+check('Got it still closes the overlay at 320x568', await page.$eval('#dlg-help', d => !d.open));
+await page.click('#btn-help');
+await sleep(150);
+vis = await overlayVis();
+check('reopened overlay title stays visible at 320x568', vis.titleVisible && vis.firstLineVisible && vis.scrollTop === 0, JSON.stringify(vis));
+await page.keyboard.press('Escape');
+await sleep(80);
+check('Escape at 320x568 returns focus to the How to play button', await page.evaluate(() => document.activeElement && document.activeElement.id === 'btn-help'));
 await page.close();
 
 // ---------- Context A: grant clipboard; win #3, win #4, lose #5 ----------

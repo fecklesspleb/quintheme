@@ -193,4 +193,27 @@ test('How to Play copy and always-on tile marks match the game constants', () =>
   assert.doesNotMatch(css, /html\.cb \.tile\[data-state="correct"\]::after/);
   assert.match(css, /\.key\[data-state="correct"\]::after/);
   assert.match(app, /quintheme\.v1\.helpSeen/);
+  // QT-001: do not autofocus Got it (it scrolls the title off a short viewport)
+  assert.doesNotMatch(html, /autofocus/i);
+  assert.match(html, /id="help-h"[^>]*tabindex="-1"/);
+  assert.match(app, /pinHelpToTop/);
+  assert.match(app, /preventScroll:\s*true/);
+  // QT-002: example tiles with aria-label have role="img"
+  assert.match(html, /<span class="tile" role="img" data-state="correct" aria-label="B, correct spot">/);
+  assert.match(app, /setAttribute\('role', 'img'\)/);
+});
+
+test('HTML tiles with aria-label are not generic elements (QT-002)', () => {
+  const html = fs.readFileSync(path.join(siteDir, 'index.html'), 'utf8');
+  const app = fs.readFileSync(path.join(siteDir, 'js/app.js'), 'utf8');
+  const tiles = [...html.matchAll(/<(?:div|span)\b[^>]*class="[^"]*\btile\b[^"]*"[^>]*>/g)].map(m => m[0]);
+  assert.ok(tiles.length >= 3, 'expected example tiles, got ' + tiles.length);
+  for (const tag of tiles) {
+    const hasLabel = /\baria-label=/.test(tag);
+    const hidden = /\baria-hidden="true"/.test(tag);
+    if (hasLabel && !hidden) {
+      assert.match(tag, /\brole="img"/, 'aria-label on a generic tile: ' + tag);
+    }
+  }
+  assert.match(app, /t\.setAttribute\('role', 'img'\)/);
 });

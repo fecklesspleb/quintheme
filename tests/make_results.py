@@ -22,7 +22,7 @@ Run on {sh('date', '+%Y-%m-%d %H:%M %Z')} on the build box. Node {sh('node', '-v
 """ + "\n".join(f"- PASS {x}" for x in ul) + """
 
 ## Headless Chrome play-through
-Scenarios: first-visit How to Play overlay (auto-open, guess-count text, ?, Esc, backdrop, non-color tile/key marks), win on puzzle #3 (one on-screen-keyboard guess, then a physical-keyboard win), win on #4 (streak 2), lose on #5 (six wrong guesses), color-blind mode on #6, a context with no Clipboard API on #7, and a viewer in Pacific/Auckland. Dates are loaded with the `?date=` testing parameter, except the last check, which uses the live date.
+Scenarios: first-visit How to Play overlay (auto-open, guess-count text, ?, Esc, backdrop, non-color tile/key marks), 320x568 title visibility (QT-001), tile role=img ARIA (QT-002), win on puzzle #3 (one on-screen-keyboard guess, then a physical-keyboard win), win on #4 (streak 2), lose on #5 (six wrong guesses), color-blind mode on #6, a context with no Clipboard API on #7, and a viewer in Pacific/Auckland. Dates are loaded with the `?date=` testing parameter, except the last check, which uses the live date.
 
 """ + "\n".join(f"- PASS {x}" for x in el) + "\n" + "".join(f"- FAIL {x}\n" for x in fails) + """
 ## What these results do NOT cover

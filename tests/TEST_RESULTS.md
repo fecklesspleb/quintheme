@@ -1,10 +1,10 @@
 # Test results (VERIFIED)
 
-Run on 2026-12-03 08:24 EST on the build box. Node v24.22.1, Google Chrome 156.0.8078.47 (headless), puppeteer-core 24.x. Command: `tests/run_tests.sh`; this file is written by `tests/make_results.py` from the real output. Raw logs: `tests/results/unit.log`, `tests/results/e2e.log`, `tests/results/e2e_results.json`. Screenshots: `tests/results/mobile_*.png`.
+Run on 2026-12-03 09:38 EST on the build box. Node v24.22.1, Google Chrome 156.0.8078.47 (headless), puppeteer-core 24.x. Command: `tests/run_tests.sh`; this file is written by `tests/make_results.py` from the real output. Raw logs: `tests/results/unit.log`, `tests/results/e2e.log`, `tests/results/e2e_results.json`. Screenshots: `tests/results/mobile_*.png`.
 
 ## Summary
-- Unit tests: **23/23 passed, 0 failed** (`node --test tests/unit.test.mjs`).
-- Headless Chrome play-through: **58/58 checks passed, 0 failed** (`node tests/e2e.mjs`, the real `index.html` from a local static server, 390x844 mobile viewport).
+- Unit tests: **24/24 passed, 0 failed** (`node --test tests/unit.test.mjs`).
+- Headless Chrome play-through: **71/71 checks passed, 0 failed** (`node tests/e2e.mjs`, the real `index.html` from a local static server, 390x844 mobile viewport).
 
 ## Unit tests (daily selection, feedback logic, duplicates, share text, stats)
 - PASS evaluate: all correct / all absent
@@ -30,9 +30,10 @@ Run on 2026-12-03 08:24 EST on the build box. Node v24.22.1, Google Chrome 156.0
 - PASS stats: wins, distribution, streak across consecutive days, reset on a missed day or loss
 - PASS site files: no trademarked names, no trackers/network calls, no personal identifiers
 - PASS How to Play copy and always-on tile marks match the game constants
+- PASS HTML tiles with aria-label are not generic elements (QT-002)
 
 ## Headless Chrome play-through
-Scenarios: first-visit How to Play overlay (auto-open, guess-count text, ?, Esc, backdrop, non-color tile/key marks), win on puzzle #3 (one on-screen-keyboard guess, then a physical-keyboard win), win on #4 (streak 2), lose on #5 (six wrong guesses), color-blind mode on #6, a context with no Clipboard API on #7, and a viewer in Pacific/Auckland. Dates are loaded with the `?date=` testing parameter, except the last check, which uses the live date.
+Scenarios: first-visit How to Play overlay (auto-open, guess-count text, ?, Esc, backdrop, non-color tile/key marks), 320x568 title visibility (QT-001), tile role=img ARIA (QT-002), win on puzzle #3 (one on-screen-keyboard guess, then a physical-keyboard win), win on #4 (streak 2), lose on #5 (six wrong guesses), color-blind mode on #6, a context with no Clipboard API on #7, and a viewer in Pacific/Auckland. Dates are loaded with the `?date=` testing parameter, except the last check, which uses the live date.
 
 - PASS How to Play overlay opens on the first visit
 - PASS overlay says each row is one guess at the hidden word
@@ -51,6 +52,19 @@ Scenarios: first-visit How to Play overlay (auto-open, guess-count text, ?, Esc,
 - PASS scored tiles show non-color marks for every state
 - PASS scored tiles have a text label for the state
 - PASS colored keyboard keys show the same non-color mark
+- PASS scored tiles with aria-label use role=img (QT-002)
+- PASS board tiles use role=img and keep state text
+- PASS How to Play overlay opens on first visit at 320x568
+- PASS at 320x568 the How to play title stays visible (QT-001)
+- PASS at 320x568 the each-row-is-one-guess line stays visible (QT-001)
+- PASS help dialog is not scrolled down on first open (QT-001)
+- PASS first-visit focus is the heading, not Got it (QT-001)
+- PASS no horizontal overflow at 320x568 with the overlay open
+- PASS example-row tiles use role=img and state text (QT-002)
+- PASS no labelled tile is a generic element while the overlay is open (QT-002)
+- PASS Got it still closes the overlay at 320x568
+- PASS reopened overlay title stays visible at 320x568
+- PASS Escape at 320x568 returns focus to the How to play button
 - PASS title is set and has no trademarked words
 - PASS theme chip shows today's theme and puzzle number
 - PASS board has 6 rows x 5 tiles and an on-screen keyboard
