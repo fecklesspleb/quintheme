@@ -6,10 +6,10 @@ Live site (once published): https://fecklesspleb.github.io/quintheme/
 
 ## What it is
 - Static HTML/CSS/JS. No backend, no build step, no analytics, no trackers, no cookies, no ads.
-- Stats and streaks live in your browser's `localStorage` (keys `quintheme.v1.*`).
+- Stats, streaks, settings and a "seen the How to Play overlay" flag live in your browser's `localStorage` (keys `quintheme.v1.*`).
 - One puzzle per day, switching at midnight **America/New_York**, for everyone. Puzzle #1 is 2026-12-01.
 - 474 puzzles are precomputed (seeded shuffle, no repeats, never the same theme two days in a row for the first 365 days). After that the list starts over.
-- Mobile-first. Keyboard play (letters, Enter, Backspace), on-screen keyboard, `aria-live` announcements for every guess, labelled tiles, visible focus, reduced-motion support, and a color-blind mode (blue and orange tiles with symbols, and blue/orange squares in the share grid).
+- Mobile-first. Keyboard play (letters, Enter, Backspace), on-screen keyboard, `aria-live` announcements for every guess, labelled tiles, visible focus, and reduced-motion support. Scored tiles and keys always show a non-color mark (✓ right spot, ↔ in the word, ✗ not in the word) plus an accessible label. A short How to Play overlay opens on the first visit and can be reopened with the ? button. Color-blind mode switches tiles and the share grid to blue and orange; the marks stay the same.
 - Share text example:
 
 ```
@@ -48,7 +48,7 @@ Create a repo named `quintheme`, push the contents of this folder to its root, a
 
 ## Tests (`tests/`, run with `tests/run_tests.sh`; needs Node 20+ and Google Chrome)
 - `tests/unit.test.mjs`: scoring with duplicate letters (including a 20,000-pair check against an independent reference), daily selection and New York time boundaries (including DST), schedule properties, share text, stats and streaks, and a scan that the shipped files contain no trademarked names, trackers or network calls.
-- `tests/e2e.mjs`: headless Chrome plays the real page: win, lose, on-screen and physical keyboard, share text, clipboard copy, execCommand fallback, color-blind mode, reload persistence, streaks across days.
+- `tests/e2e.mjs`: headless Chrome plays the real page: first-visit How to Play overlay, win, lose, on-screen and physical keyboard, share text, clipboard copy, execCommand fallback, color-blind mode, reload persistence, streaks across days, and non-color marks on tiles.
 - `tools/build_data.mjs` regenerates `js/data.js` from the ENABLE list and `tools/themes.json`.
 
 ## Known limits
