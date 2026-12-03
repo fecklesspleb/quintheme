@@ -3,7 +3,7 @@
   'use strict';
   var L = window.QTLogic, D = window.QT_DATA;
   var LEN = L.WORD_LEN, MAX = L.MAX_GUESSES;
-  var K_STATE = 'quintheme.v1.state', K_STATS = 'quintheme.v1.stats', K_SET = 'quintheme.v1.settings';
+  var K_STATE = 'quintheme.v1.state', K_STATS = 'quintheme.v1.stats', K_SET = 'quintheme.v1.settings', K_HELP = 'quintheme.v1.helpSeen';
 
   function $(id) { return document.getElementById(id); }
   var store = {
@@ -37,6 +37,10 @@
 
   function applySettings() { document.documentElement.classList.toggle('cb', !!settings.colorblind); $('opt-cb').checked = !!settings.colorblind; }
 
+  function statePhrase(s) {
+    return s === 'correct' ? 'correct spot' : s === 'present' ? 'in the word, wrong spot' : 'not in the word';
+  }
+
   // Build board
   function buildBoard() {
     board.innerHTML = '';
@@ -55,7 +59,7 @@
     for (var c = 0; c < LEN; c++) {
       var t = row.tiles[c], ch = word[c] || '';
       t.textContent = ch; t.dataset.filled = ch ? 'true' : 'false';
-      if (results) { t.dataset.state = results[c]; t.setAttribute('aria-label', ch + ', ' + (results[c] === 'correct' ? 'correct spot' : results[c] === 'present' ? 'in the word, wrong spot' : 'not in the word')); }
+      if (results) { t.dataset.state = results[c]; t.setAttribute('aria-label', ch + ', ' + statePhrase(results[c])); }
       else { t.removeAttribute('data-state'); t.setAttribute('aria-label', ch ? ch : 'empty'); }
     }
     if (results && animate) { row.el.classList.add('reveal'); }
@@ -82,7 +86,7 @@
     var st = L.keyStates(state.guesses, puzzle.word);
     document.querySelectorAll('.key').forEach(function (b) {
       var k = b.dataset.key;
-      if (st[k]) { b.dataset.state = st[k]; b.setAttribute('aria-label', k + ', ' + st[k]); } else b.removeAttribute('data-state');
+      if (st[k]) { b.dataset.state = st[k]; b.setAttribute('aria-label', k + ', ' + statePhrase(st[k])); } else { b.removeAttribute('data-state'); if (k.length === 1) b.removeAttribute('aria-label'); }
     });
   }
 
@@ -193,7 +197,8 @@
     var k = b.dataset.key;
     if (k === 'Enter') submit(); else if (k === 'Backspace') backspace(); else typeLetter(k);
   });
-  $('btn-help').addEventListener('click', function () { $('dlg-help').showModal(); });
+  function openHelp() { var d = $('dlg-help'); if (!d.open) d.showModal(); }
+  $('btn-help').addEventListener('click', openHelp);
   $('btn-stats').addEventListener('click', openStats);
   $('btn-settings').addEventListener('click', function () { $('dlg-settings').showModal(); });
   $('btn-share').addEventListener('click', onShare);
@@ -202,10 +207,17 @@
 
   // Init
   $('theme-icon').textContent = puzzle.icon; $('theme-name').textContent = puzzle.theme; $('puzzle-num').textContent = '#' + puzzle.number;
+  $('help-len').textContent = String(LEN); $('help-max').textContent = String(MAX);
   applySettings(); buildBoard(); buildKeyboard();
   state.guesses.forEach(function (g, i) { paintRow(i, g, L.evaluate(g, puzzle.word), false); });
   paintKeys();
   if (state.status === 'won') toast.textContent = 'Solved in ' + state.guesses.length + '. Come back tomorrow!';
   if (state.status === 'lost') toast.textContent = 'The word was ' + puzzle.word.toUpperCase();
-  announce('Quintheme number ' + puzzle.number + '. Theme: ' + puzzle.theme + '. Six guesses.');
+  announce('Quintheme number ' + puzzle.number + '. Theme: ' + puzzle.theme + '. ' + MAX + ' guesses.');
+  // First visit: show How to Play. Mark it seen immediately so a reload does not open it again.
+  // Opening or closing the overlay does not change guesses, status, or stats.
+  if (!store.get(K_HELP, false)) {
+    store.set(K_HELP, true);
+    $('dlg-help').showModal();
+  }
 })();
