@@ -48,7 +48,7 @@
       var row = document.createElement('div'); row.className = 'row'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Guess ' + (r + 1));
       var tiles = [];
       for (var c = 0; c < LEN; c++) {
-        var t = document.createElement('div'); t.className = 'tile'; t.style.setProperty('--i', c);
+        var t = document.createElement('div'); t.className = 'tile'; t.setAttribute('role', 'img'); t.style.setProperty('--i', c);
         t.setAttribute('aria-label', 'empty'); row.appendChild(t); tiles.push(t);
       }
       board.appendChild(row); rows.push({ el: row, tiles: tiles });
@@ -197,7 +197,19 @@
     var k = b.dataset.key;
     if (k === 'Enter') submit(); else if (k === 'Backspace') backspace(); else typeLetter(k);
   });
-  function openHelp() { var d = $('dlg-help'); if (!d.open) d.showModal(); }
+  function pinHelpToTop() {
+    var d = $('dlg-help'), h = $('help-h');
+    if (!d || !d.open) return;
+    d.scrollTop = 0;
+    if (h) { try { h.focus({ preventScroll: true }); } catch (e) { h.focus(); } }
+    d.scrollTop = 0;
+  }
+  function openHelp() {
+    var d = $('dlg-help');
+    if (!d.open) d.showModal();
+    pinHelpToTop();
+    requestAnimationFrame(function () { pinHelpToTop(); requestAnimationFrame(pinHelpToTop); });
+  }
   $('btn-help').addEventListener('click', openHelp);
   $('btn-stats').addEventListener('click', openStats);
   $('btn-settings').addEventListener('click', function () { $('dlg-settings').showModal(); });
@@ -218,6 +230,6 @@
   // Opening or closing the overlay does not change guesses, status, or stats.
   if (!store.get(K_HELP, false)) {
     store.set(K_HELP, true);
-    $('dlg-help').showModal();
+    openHelp();
   }
 })();
