@@ -46,17 +46,81 @@ const toast = page => page.$eval('#toast', e => e.textContent);
 const live = page => page.$eval('#live', e => e.textContent);
 const waitStats = page => page.waitForSelector('#dlg-stats[open]', { timeout: 5000 });
 const closeDialogs = page => page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
+const dismissHelp = page => page.evaluate(() => { const d = document.getElementById('dlg-help'); if (d && d.open) d.close(); });
+const afterContent = (page, sel) => page.$$eval(sel, ts => ts.map(t => {
+  const c = getComputedStyle(t, '::after').content || '';
+  return c.replace(/^['"]|['"]$/g, '');
+}));
 const lsGet = (page, k) => page.evaluate(k => JSON.parse(localStorage.getItem(k)), k);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// ---------- Context H: How to Play overlay (first visit, ? button, marks) ----------
+const ctxH = await browser.createBrowserContext();
+let page = await newPage(ctxH);
+await page.goto(`${BASE}/?date=2026-12-03`, { waitUntil: 'networkidle0' });
+check('How to Play overlay opens on the first visit', await page.$eval('#dlg-help', d => d.open));
+const helpText = await page.$eval('#dlg-help', d => (d.innerText || d.textContent).replace(/\s+/g, ' '));
+check('overlay says each row is one guess at the hidden word', /each row is one guess at the hidden/i.test(helpText), helpText);
+const maxGuesses = await page.evaluate(() => window.QTLogic.MAX_GUESSES);
+check('guess count in the overlay matches the game constant', new RegExp('\\b' + maxGuesses + '\\s+guesses', 'i').test(helpText) && maxGuesses === L.MAX_GUESSES, helpText + ' / MAX_GUESSES=' + maxGuesses);
+check('overlay mentions the theme as a hint', /theme/i.test(helpText) && /hint/i.test(helpText), helpText);
+const exStates = await page.$$eval('#dlg-help .ex-row .tile', ts => ts.map(t => t.dataset.state));
+check('example row shows one tile of each state', JSON.stringify(exStates) === JSON.stringify(['correct', 'present', 'absent']), JSON.stringify(exStates));
+check('help button is labelled How to play', (await page.$eval('#btn-help', b => b.getAttribute('aria-label'))) === 'How to play');
+await page.setViewport({ width: 360, height: 800, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+check('no horizontal overflow at 360px with the overlay open', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), await page.evaluate(() => document.documentElement.scrollWidth + ' > ' + window.innerWidth));
+await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+// Typing while the overlay is open must not start a guess
+await page.keyboard.type('house');
+check('overlay does not accept letters as a guess', (await tileText(page)) === '', await tileText(page));
+await page.keyboard.press('Escape');
+await sleep(80);
+check('Escape closes the overlay', await page.$eval('#dlg-help', d => !d.open));
+check('closing the overlay still leaves the board empty', (await tileText(page)) === '', await tileText(page));
+await page.reload({ waitUntil: 'networkidle0' });
+check('overlay does not auto-open on a second visit', await page.$eval('#dlg-help', d => !d.open));
+await page.click('#btn-help');
+check('? button reopens the overlay', await page.$eval('#dlg-help', d => d.open));
+// Focus returns to the ? button when the overlay closes
+await page.keyboard.press('Escape');
+await sleep(80);
+check('closing the overlay returns focus to the How to play button', await page.evaluate(() => document.activeElement && document.activeElement.id === 'btn-help'));
+// Backdrop click closes
+await page.click('#btn-help');
+await page.evaluate(() => {
+  const d = document.getElementById('dlg-help');
+  d.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+});
+await sleep(80);
+check('backdrop click closes the overlay', await page.$eval('#dlg-help', d => !d.open));
+// Scored tiles and keys carry non-color marks and text labels
+const pH = puzzleFor('2026-12-03');
+const wH = wrongWords(pH.word, 1)[0];
+await typeWord(page, wH);
+await sleep(150);
+const marksH = await afterContent(page, '#board .row:nth-child(1) .tile');
+const expH = L.evaluate(wH, pH.word);
+const iconFor = { correct: '✓', present: '↔', absent: '✗' };
+check('scored tiles show non-color marks for every state', marksH.every((c, i) => c.includes(iconFor[expH[i]])), JSON.stringify({ marksH, expH }));
+const tileAria = await page.$$eval('#board .row:nth-child(1) .tile', ts => ts.map(t => t.getAttribute('aria-label') || ''));
+check('scored tiles have a text label for the state', tileAria.every((a, i) => {
+  const want = expH[i] === 'correct' ? 'correct spot' : expH[i] === 'present' ? 'in the word, wrong spot' : 'not in the word';
+  return a.startsWith(wH[i]) && a.includes(want);
+}), JSON.stringify(tileAria));
+const keyMarks = await afterContent(page, `#keyboard .key[data-key="${wH[0]}"]`);
+const keyWant = iconFor[L.keyStates([wH], pH.word)[wH[0]]];
+check('colored keyboard keys show the same non-color mark', keyMarks[0] && keyMarks[0].includes(keyWant), JSON.stringify({ keyMarks, keyWant }));
+await page.close();
 
 // ---------- Context A: grant clipboard; win #3, win #4, lose #5 ----------
 const ctxA = await browser.createBrowserContext();
 await ctxA.overridePermissions(origin, ['clipboard-read', 'clipboard-write', 'clipboard-sanitized-write']);
-let page = await newPage(ctxA);
+page = await newPage(ctxA);
 
 // --- WIN on puzzle #3 ---
 const d3 = '2026-12-03', p3 = puzzleFor(d3);
 await page.goto(`${BASE}/?date=${d3}`, { waitUntil: 'networkidle0' });
+await dismissHelp(page);
 check('title is set and has no trademarked words', /^Quintheme/.test(await page.title()) && !/wordle|nyt|times/i.test(await page.title()), await page.title());
 check('theme chip shows today\'s theme and puzzle number', (await page.$eval('#theme', e => e.textContent)).includes(p3.theme) && (await page.$eval('#puzzle-num', e => e.textContent)) === '#3', await page.$eval('#theme', e => e.textContent));
 check('board has 6 rows x 5 tiles and an on-screen keyboard', (await page.$$('#board .tile')).length === 30 && (await page.$$('.key')).length === 28);
@@ -144,9 +208,10 @@ check('Escape closes the settings dialog', (await page.$$('dialog[open]')).lengt
 check('color-blind mode sets the class and persists in localStorage', (await page.$eval('html', h => h.classList.contains('cb'))) && (await lsGet(page, 'quintheme.v1.settings')).colorblind === true);
 const w6 = wrongWords(p6.word, 1)[0];
 await typeWord(page, w6);
-const after = await page.$$eval('#board .row:nth-child(1) .tile', ts => ts.map(t => getComputedStyle(t, '::after').content));
+const after = await afterContent(page, '#board .row:nth-child(1) .tile');
 const exp6 = L.evaluate(w6, p6.word);
-check('color-blind tiles show a symbol for correct/present', after.every((c, i) => exp6[i] === 'correct' ? c.includes('✓') : exp6[i] === 'present' ? c.includes('~') : (c === 'none' || c === 'normal')), JSON.stringify(after));
+const iconFor6 = { correct: '✓', present: '↔', absent: '✗' };
+check('color-blind tiles keep the same non-color marks', after.every((c, i) => c.includes(iconFor6[exp6[i]])), JSON.stringify({ after, exp6 }));
 await page.screenshot({ path: path.join(outDir, 'mobile_colorblind.png') });
 await typeWord(page, p6.word); await waitStats(page);
 const shown6 = await page.$eval('#share-preview', e => e.textContent);
@@ -161,6 +226,7 @@ const ctxB = await browser.createBrowserContext();
 page = await newPage(ctxB, { noClipboard: true });
 const d7 = '2026-12-07', p7 = puzzleFor(d7);
 await page.goto(`${BASE}/?date=${d7}`, { waitUntil: 'networkidle0' });
+await dismissHelp(page);
 await page.evaluate(() => { window.__copied = null; document.execCommand = (cmd) => { if (cmd !== 'copy') return false; const ta = document.activeElement; window.__copied = ta && ta.value; return true; }; });
 await typeWord(page, p7.word); await waitStats(page);
 check('navigator.clipboard is absent in this context', (await page.evaluate(() => typeof navigator.clipboard)) === 'undefined');
@@ -179,6 +245,7 @@ const ctxC = await browser.createBrowserContext();
 page = await newPage(ctxC);
 await page.emulateTimezone('Pacific/Auckland');
 await page.goto(`${BASE}/`, { waitUntil: 'networkidle0' });
+await dismissHelp(page);
 const expectedNow = L.pickPuzzle(D, L.nyDateString(new Date()));
 check('live (no ?date) puzzle follows the New York date even in another time zone', (await page.$eval('#puzzle-num', e => e.textContent)) === '#' + expectedNow.number && (await page.$eval('#theme-name', e => e.textContent)) === expectedNow.theme, await page.$eval('#puzzle-num', e => e.textContent));
 await page.close();

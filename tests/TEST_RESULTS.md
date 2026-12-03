@@ -1,10 +1,10 @@
 # Test results (VERIFIED)
 
-Run on 2026-11-28 09:03 EST on the build box. Node v24.22.1, Google Chrome 156.0.8078.47 (headless), puppeteer-core 24.x. Command: `tests/run_tests.sh`; this file is written by `tests/make_results.py` from the real output. Raw logs: `tests/results/unit.log`, `tests/results/e2e.log`, `tests/results/e2e_results.json`. Screenshots: `tests/results/mobile_*.png`.
+Run on 2026-12-03 08:24 EST on the build box. Node v24.22.1, Google Chrome 156.0.8078.47 (headless), puppeteer-core 24.x. Command: `tests/run_tests.sh`; this file is written by `tests/make_results.py` from the real output. Raw logs: `tests/results/unit.log`, `tests/results/e2e.log`, `tests/results/e2e_results.json`. Screenshots: `tests/results/mobile_*.png`.
 
 ## Summary
-- Unit tests: **22/22 passed, 0 failed** (`node --test tests/unit.test.mjs`).
-- Headless Chrome play-through: **41/41 checks passed, 0 failed** (`node tests/e2e.mjs`, the real `index.html` from a local static server, 390x844 mobile viewport).
+- Unit tests: **23/23 passed, 0 failed** (`node --test tests/unit.test.mjs`).
+- Headless Chrome play-through: **58/58 checks passed, 0 failed** (`node tests/e2e.mjs`, the real `index.html` from a local static server, 390x844 mobile viewport).
 
 ## Unit tests (daily selection, feedback logic, duplicates, share text, stats)
 - PASS evaluate: all correct / all absent
@@ -29,10 +29,28 @@ Run on 2026-11-28 09:03 EST on the build box. Node v24.22.1, Google Chrome 156.0
 - PASS shareText: loss shows X/6; color-blind uses blue/orange squares
 - PASS stats: wins, distribution, streak across consecutive days, reset on a missed day or loss
 - PASS site files: no trademarked names, no trackers/network calls, no personal identifiers
+- PASS How to Play copy and always-on tile marks match the game constants
 
 ## Headless Chrome play-through
-Scenarios: win on puzzle #3 (one on-screen-keyboard guess, then a physical-keyboard win), win on #4 (streak 2), lose on #5 (six wrong guesses), color-blind mode on #6, a context with no Clipboard API on #7, and a viewer in Pacific/Auckland. Dates are loaded with the `?date=` testing parameter, except the last check, which uses the live date.
+Scenarios: first-visit How to Play overlay (auto-open, guess-count text, ?, Esc, backdrop, non-color tile/key marks), win on puzzle #3 (one on-screen-keyboard guess, then a physical-keyboard win), win on #4 (streak 2), lose on #5 (six wrong guesses), color-blind mode on #6, a context with no Clipboard API on #7, and a viewer in Pacific/Auckland. Dates are loaded with the `?date=` testing parameter, except the last check, which uses the live date.
 
+- PASS How to Play overlay opens on the first visit
+- PASS overlay says each row is one guess at the hidden word
+- PASS guess count in the overlay matches the game constant
+- PASS overlay mentions the theme as a hint
+- PASS example row shows one tile of each state
+- PASS help button is labelled How to play
+- PASS no horizontal overflow at 360px with the overlay open
+- PASS overlay does not accept letters as a guess
+- PASS Escape closes the overlay
+- PASS closing the overlay still leaves the board empty
+- PASS overlay does not auto-open on a second visit
+- PASS ? button reopens the overlay
+- PASS closing the overlay returns focus to the How to play button
+- PASS backdrop click closes the overlay
+- PASS scored tiles show non-color marks for every state
+- PASS scored tiles have a text label for the state
+- PASS colored keyboard keys show the same non-color mark
 - PASS title is set and has no trademarked words
 - PASS theme chip shows today's theme and puzzle number
 - PASS board has 6 rows x 5 tiles and an on-screen keyboard
@@ -64,7 +82,7 @@ Scenarios: win on puzzle #3 (one on-screen-keyboard guess, then a physical-keybo
 - PASS 7th guess is not possible after a loss (6 rows only)
 - PASS Escape closes the settings dialog
 - PASS color-blind mode sets the class and persists in localStorage
-- PASS color-blind tiles show a symbol for correct/present
+- PASS color-blind tiles keep the same non-color marks
 - PASS color-blind share uses blue/orange squares
 - PASS color-blind setting survives reload
 - PASS navigator.clipboard is absent in this context

@@ -175,3 +175,22 @@ test('site files: no trademarked names, no trackers/network calls, no personal i
   assert.ok(!/<script[^>]+src="https?:/.test(html) && !/<link[^>]+href="https?:\/\/(?!fecklesspleb)/.test(html.replace(/rel="canonical"[^>]*/, '')));
   for (const tag of ['og:title', 'og:description', 'og:image', 'og:url', 'twitter:card', 'rel="icon"', 'name="description"', '<title>']) assert.ok(html.includes(tag), tag);
 });
+
+test('How to Play copy and always-on tile marks match the game constants', () => {
+  const html = fs.readFileSync(path.join(siteDir, 'index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(siteDir, 'css/style.css'), 'utf8');
+  const app = fs.readFileSync(path.join(siteDir, 'js/app.js'), 'utf8');
+  assert.ok(html.includes('aria-label="How to play"'), 'help button label');
+  assert.ok(/Each row is one guess at the hidden/.test(html), 'plain-language row explanation');
+  assert.match(html, /id="help-max"/);
+  assert.match(app, /help-max'\)\.textContent = String\(MAX\)/);
+  assert.equal(L.MAX_GUESSES, 6);
+  assert.equal(L.WORD_LEN, 5);
+  // Icons are always applied by data-state, not gated on html.cb
+  assert.match(css, /\.tile\[data-state="correct"\]::after[^{]*\{[^}]*content:\s*"\\2713"/);
+  assert.match(css, /\.tile\[data-state="present"\]::after[^{]*\{[^}]*content:\s*"\\2194"/);
+  assert.match(css, /\.tile\[data-state="absent"\]::after[^{]*\{[^}]*content:\s*"\\2717"/);
+  assert.doesNotMatch(css, /html\.cb \.tile\[data-state="correct"\]::after/);
+  assert.match(css, /\.key\[data-state="correct"\]::after/);
+  assert.match(app, /quintheme\.v1\.helpSeen/);
+});
