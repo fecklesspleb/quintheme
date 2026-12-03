@@ -35,11 +35,20 @@ button:focus-visible, input:focus-visible, .board:focus-visible, pre:focus-visib
 .tile[data-state="present"], .key[data-state="present"] { background: var(--present); border-color: var(--present); color: var(--on-present); }
 .tile[data-state="absent"], .key[data-state="absent"] { background: var(--absent); border-color: var(--absent); color: var(--on-color); }
 .row.reveal .tile[data-state] { animation: flip .5s both; animation-delay: calc(var(--i) * 90ms); }
-html.cb .tile[data-state="correct"]::after { content: "\2713"; position: absolute; top: 2px; right: 5px; font-size: calc(var(--tile) * .25); }
-html.cb .tile[data-state="present"]::after { content: "~"; position: absolute; top: 0; right: 5px; font-size: calc(var(--tile) * .3); }
+/* Non-color marks on scored tiles and keys, always on (not only in color-blind mode). */
+.tile[data-state="correct"]::after, .key[data-state="correct"]::after { content: "\2713"; }
+.tile[data-state="present"]::after, .key[data-state="present"]::after { content: "\2194"; }
+.tile[data-state="absent"]::after, .key[data-state="absent"]::after { content: "\2717"; }
+.tile[data-state]::after, .key[data-state]::after {
+  position: absolute; top: 0; right: 1px; line-height: 1; font-weight: 900;
+  font-size: calc(var(--tile) * .38);
+  font-family: "Segoe UI Symbol", "Noto Sans Symbols", "DejaVu Sans", system-ui, sans-serif;
+  pointer-events: none; speak: never;
+}
+.key[data-state]::after { font-size: 13px; top: 0; right: 2px; }
 .keyboard { display: grid; gap: 6px; margin: 0 auto; }
 .krow { display: flex; gap: 5px; justify-content: center; }
-.key { flex: 1 1 0; max-width: 46px; height: 54px; border: 0; border-radius: 9px; background: var(--key); color: var(--text); font-family: inherit; font-weight: 700; font-size: 1rem; text-transform: uppercase; cursor: pointer; padding: 0; touch-action: manipulation; }
+.key { flex: 1 1 0; max-width: 46px; height: 54px; border: 0; border-radius: 9px; background: var(--key); color: var(--text); font-family: inherit; font-weight: 700; font-size: 1rem; text-transform: uppercase; cursor: pointer; padding: 0; touch-action: manipulation; position: relative; }
 .key.wide { flex: 1.6 1 0; max-width: 72px; font-size: .78rem; }
 .key:active { transform: translateY(1px); }
 .about { margin-top: 28px; color: var(--muted); font-size: .92rem; }
@@ -47,13 +56,15 @@ html.cb .tile[data-state="present"]::after { content: "~"; position: absolute; t
 .foot { margin-top: 18px; text-align: center; color: var(--muted); font-size: .85rem; }
 .foot a, .about a { color: var(--accent); }
 .noscript { color: var(--present); text-align: center; }
-dialog { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px 20px; width: min(92vw, 430px); max-height: 88vh; overflow: auto; }
+dialog { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px 20px; width: min(92vw, 430px); max-height: 88vh; overflow: auto; position: relative; }
 dialog::backdrop { background: rgba(5, 8, 14, .66); }
 dialog h2 { margin-top: 0; }
 dialog .close { position: absolute; top: 8px; right: 10px; width: 40px; height: 40px; font-size: 1.6rem; border: 0; background: transparent; color: var(--text); cursor: pointer; }
 .rules { padding-left: 20px; }
+.ex-row { display: flex; gap: 6px; justify-content: center; margin: 10px 0 12px; }
 .examples .ex { display: flex; align-items: center; gap: 12px; margin: 8px 0; }
-.examples .tile { width: 42px; height: 42px; font-size: 1.3rem; }
+.examples .tile { width: 42px; height: 42px; font-size: 1.3rem; flex-shrink: 0; }
+.examples .tile[data-state]::after { font-size: 15px; top: 0; right: 2px; }
 .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; }
 .stat-grid b { display: block; font-size: 1.7rem; }
 .stat-grid span { font-size: .75rem; color: var(--muted); }
@@ -64,6 +75,7 @@ dialog .close { position: absolute; top: 8px; right: 10px; width: 40px; height: 
 .end-msg { font-weight: 800; font-size: 1.1rem; margin: 14px 0 6px; }
 .share-preview { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; white-space: pre-wrap; word-break: break-all; font: 15px/1.35 ui-monospace, Menlo, Consolas, monospace; }
 .primary { width: 100%; min-height: 48px; border: 0; border-radius: 12px; background: var(--correct); color: #fff; font-family: inherit; font-weight: 800; font-size: 1.05rem; cursor: pointer; }
+#dlg-help .primary { margin-top: 8px; }
 .next-in { text-align: center; color: var(--muted); margin: 10px 0 0; }
 .switch { display: flex; gap: 12px; align-items: flex-start; }
 .switch input { width: 24px; height: 24px; margin-top: 2px; }
